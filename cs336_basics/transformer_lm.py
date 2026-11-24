@@ -32,8 +32,8 @@ class TransformerLM(nn.Module):
 
     def forward(
         self,
-        in_features: Float[Tensor, " batch sequence_length d_model"]
-    ) -> Float[Tensor, " batch sequence_length d_model"]:
+        in_features: Float[Tensor, " batch sequence_length"]
+    ) -> Float[Tensor, " batch sequence_length vocab_size"]:
         x = self.token_embeddings(in_features)
         for layer in self.layers:
             x = layer(x)
