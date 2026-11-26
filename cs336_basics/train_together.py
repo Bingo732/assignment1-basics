@@ -23,6 +23,7 @@ def trainTogther(
     model_parameter: dict = {},
     train_parameter: dict = {},
     log_parameter: dict = {},
+    model_class: type[torch.nn.Module] = TransformerLM
 ):
     # 模型超参
     vocab_size = 10000 if model_parameter.get("vocab_size") is None else model_parameter.get("vocab_size")
@@ -31,7 +32,7 @@ def trainTogther(
     num_layers = 4 if model_parameter.get("num_layers") is None else model_parameter.get("num_layers")
     num_heads = 16 if model_parameter.get("num_heads") is None else model_parameter.get("num_heads")
     d_ff = 1344 if model_parameter.get("d_ff") is None else model_parameter.get("d_ff")
-    rope_theta = 10000.0 if model_parameter.get("rope_theta") is None else model_parameter.get("rope_theta")
+    rope_theta = model_parameter.get("rope_theta", 10000)
 
     # 训练超参
     BATCH_SIZE = 32 if train_parameter.get("BATCH_SIZE") is None else train_parameter.get("BATCH_SIZE")
@@ -51,7 +52,7 @@ def trainTogther(
     SAVE_INTERVAL = 5000 if log_parameter.get("SAVE_INTERVAL") is None else log_parameter.get("SAVE_INTERVAL")
     EVAL_BATCHES = 100 if log_parameter.get("EVAL_BATCHES") is None else log_parameter.get("EVAL_BATCHES")
 
-    model = TransformerLM(vocab_size=vocab_size, context_length=context_length, d_model=d_model, num_layers=num_layers, num_heads=num_heads, d_ff=d_ff, rope_theta=rope_theta, device=device)
+    model = model_class(vocab_size=vocab_size, context_length=context_length, d_model=d_model, num_layers=num_layers, num_heads=num_heads, d_ff=d_ff, rope_theta=rope_theta, device=device)
     opt = AdamW(params=model.parameters(), lr=LR_MAX, weight_decay=WEIGHT_DECAY, betas=BETAS, eps=EPS)
 
     train_data = np.load(train_src, mmap_mode="r")
