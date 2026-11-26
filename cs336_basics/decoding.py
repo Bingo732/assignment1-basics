@@ -9,17 +9,17 @@ def decoding(
     temperature: float,
     top_p: float,
     endoftext_id: int,
-    max_token_len: int
+    window_size: int = 256
 ) -> list[int]:
     assert len(prompt) > 0, "输入 prompt 长度为零"
     assert temperature >= 0, "温度需要非负"
     tokens = list(prompt)
     with torch.no_grad():
         for i in range(max_gen_tokens):
-            if len(tokens) >= max_token_len:
-                break
-
-            logits = model(torch.tensor(tokens, device=next(model.parameters()).device).unsqueeze(0))[0,-1,:]
+            if len(tokens) >= window_size: # 改成滑动窗口
+                tokens_avail = tokens[len(tokens) - window_size:]
+            else: tokens_avail = tokens
+            logits = model(torch.tensor(tokens_avail, device=next(model.parameters()).device).unsqueeze(0))[0,-1,:]
             
             if temperature == 0:
                 new_token_id = torch.argmax(logits, dim=-1).item()
